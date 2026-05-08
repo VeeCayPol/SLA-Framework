@@ -250,6 +250,17 @@
       </table>
     </div>
 
+    <div class="section-label">The 4-hour rule — when incidents become bugs</div>
+    <div class="def-card" style="border-left: 3px solid #E24B4A;">
+      <div class="def-card-title">⚠️ Incidents estimated at more than 4 hours must be escalated to Jira as a Bug</div>
+      <div class="def-card-body">At triage, the agent performs a quick effort estimate (within 30 minutes of ticket creation). If resolution is estimated to exceed 4 hours of engineering work, the incident is escalated to the Jira product board as a Bug. The SM ticket remains open as the source of truth for SLA tracking and all customer-facing communication — it is never closed until the Bug is resolved.<br><br>
+      <strong>If re-estimation crosses 4 hours mid-execution:</strong> Stop implementation, create a Bug in Jira, link it to the SM ticket, and use the SM ticket for customer updates only going forward.</div>
+    </div>
+    <div class="def-card">
+      <div class="def-card-title">What is a Bug?</div>
+      <div class="def-card-body">A Bug is a product defect that requires non-trivial engineering work (estimated &gt; 4 hours). Bugs are tracked and prioritised on the Jira product board by the engineering team. The originating SM incident ticket is linked to the Bug and retains the SLA clock — SLA is measured on the SM ticket, not on the Jira Bug.</div>
+    </div>
+
     <div class="section-label">Escalation path — P1 incidents</div>
     <div class="escalation-row"><div class="esc-time">0 min</div><div class="esc-box">Ticket created → assigned to on-call L1 engineer; automated alert triggered</div></div>
     <div class="escalation-row"><div class="esc-time">15 min</div><div class="esc-box">Acknowledgement required from L1; war room bridge opened; status page updated</div></div>
@@ -258,7 +269,7 @@
     <div class="escalation-row"><div class="esc-time">2 hrs</div><div class="esc-box">Still unresolved → CTO / executive stakeholder engaged; vendor escalation if applicable</div></div>
     <div class="escalation-row"><div class="esc-time">4 hrs</div><div class="esc-box">SLA breach → Post-Incident Review (PIR) mandatory within 48 hrs of resolution</div></div>
 
-    <p class="footer-note">★ P1 SLAs run 24/7 in calendar time. All other priorities use business hours (08:00–18:00 Mon–Fri, excluding public holidays). A Post-Incident Review (PIR) document is mandatory for every P1, regardless of resolution time.</p>
+    <p class="footer-note">★ P1 SLAs run 24/7 in calendar time. All other priorities use business hours (08:00–18:00 Mon–Fri, excluding public holidays). A Post-Incident Review (PIR) document is mandatory for every P1, regardless of resolution time. Incidents estimated at &gt; 4 hours are escalated to Jira as Bugs — the SM ticket remains open for SLA tracking and customer comms.</p>
   </div>
 
   <!-- SERVICE REQUESTS -->
@@ -310,57 +321,73 @@
       <div class="def-card-body">Managers are expected to approve or reject service requests within 1 business day of notification. If no response is received, the service desk will send one reminder, then escalate to the manager's line manager.</div>
     </div>
     <div class="def-card">
-      <div class="def-card-title">Priority assignment</div>
-      <div class="def-card-body">Priority is assigned by the service desk agent at triage, based on business impact and urgency. Requestors may flag urgency but cannot self-assign P1 or P2 priority. Disputes are escalated to the Service Desk Manager.</div>
+      <div class="def-card-title">When a service request becomes a change request</div>
+      <div class="def-card-body">A service request must follow a pre-defined, repeatable, standard procedure. If the work turns out to be non-standard, requires novel engineering, or involves modifying system behaviour or configuration, it must be reclassified as a Change Request and routed to Jira for analysis, approval, and execution. The reclassification is based on the <em>nature</em> of the work, not the number of hours — a 5-day onboarding remains a service request as long as it follows a documented standard procedure.</div>
     </div>
     <p class="footer-note">All service request SLAs are measured in business hours (08:00–18:00 Mon–Fri). Requests received outside business hours are logged with the next business day as the start time. Estimated fulfilment date is communicated to the requestor at acknowledgement.</p>
   </div>
 
   <!-- CHANGE REQUESTS -->
   <div id="tab-changes" class="panel">
-    <div class="section-label">Change request SLA targets</div>
+
+    <div class="def-card" style="border-left: 3px solid #185FA5; margin-bottom: 1.5rem;">
+      <div class="def-card-title">ℹ️ No SLA targets apply to change requests</div>
+      <div class="def-card-body">Change requests are <strong>analysed and approved in Jira Service Management</strong>, but all execution happens on the <strong>Jira product board</strong>. Because the scope, risk, and effort of changes vary significantly, no fixed SLA resolution targets are set. Changes are governed by intake, approval, and scheduling rules — not SLA clocks.</div>
+    </div>
+
+    <div class="section-label">How change requests flow</div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th style="width:120px">Change type</th>
+            <th style="width:130px">Change type</th>
             <th>Description</th>
-            <th style="width:130px">Lead time</th>
             <th style="width:160px">Approval required</th>
             <th style="width:120px">CAB review</th>
+            <th style="width:130px">Execution</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><span class="badge badge-p1"><span class="dot dot-p1"></span>Emergency</span></td>
-            <td>Urgent fix to restore service or prevent imminent P1 incident. Risk assessment is abbreviated; full review happens post-implementation</td>
-            <td>Immediate (within 2 hrs)</td>
+            <td>Urgent fix to restore service or prevent an imminent P1 incident. Risk assessment is abbreviated; full review happens post-implementation</td>
             <td>Change Manager + IT Director</td>
             <td>eCAB — 30 min call</td>
+            <td>Jira product board</td>
           </tr>
           <tr>
             <td><span class="badge badge-p2"><span class="dot dot-p2"></span>Standard — High</span></td>
             <td>Changes to critical systems (production DBs, authentication, payment flows, network infrastructure) with moderate-to-high risk</td>
-            <td>5 business days</td>
             <td>Change Manager + dept. head</td>
             <td>Full CAB — weekly</td>
+            <td>Jira product board</td>
           </tr>
           <tr>
             <td><span class="badge badge-p3"><span class="dot dot-p3"></span>Standard — Normal</span></td>
             <td>Routine changes to non-critical systems following a tested procedure; low risk with defined rollback plan</td>
-            <td>3 business days</td>
             <td>Change Manager</td>
             <td>CAB approval via email</td>
+            <td>Jira product board</td>
           </tr>
           <tr>
             <td><span class="badge badge-p4"><span class="dot dot-p4"></span>Pre-approved</span></td>
-            <td>Low-risk, well-understood changes with a pre-defined, repeatable procedure (e.g. password reset, OS patch via WSUS, standard config update)</td>
-            <td>Same day</td>
+            <td>Low-risk, repeatable changes with a pre-defined procedure (e.g. standard config update, routine OS patch)</td>
             <td>None — self-service</td>
             <td>Not required</td>
+            <td>Jira product board</td>
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="section-label">Intake vs. execution split</div>
+    <div class="def-card">
+      <div class="def-card-title">Jira Service Management — intake &amp; approval only</div>
+      <div class="def-card-body">The SM ticket is used for: logging the request, capturing business justification, routing for approval, and communicating status back to the requestor. Once approved, the SM ticket is set to "Routed to Jira" and linked to the product board item. No engineering work is performed directly in the SM queue.</div>
+    </div>
+    <div class="def-card">
+      <div class="def-card-title">Jira product board — execution</div>
+      <div class="def-card-body">All change work is planned, scheduled, and executed on the Jira product board. The product board item must include: scope, acceptance criteria, risk assessment, rollback plan, and a link back to the originating SM ticket.</div>
     </div>
 
     <div class="section-label">Change advisory board (CAB)</div>
@@ -370,13 +397,13 @@
     </div>
     <div class="def-card">
       <div class="def-card-title">Emergency CAB (eCAB)</div>
-      <div class="def-card-body">Convened on-demand via video call for emergency changes only. Minimum attendees: Change Manager + one representative from the affected service. Full CAB review is completed within 5 business days post-implementation. Documentation must be completed within 24 hrs.</div>
+      <div class="def-card-body">Convened on-demand via video call for emergency changes only. Minimum attendees: Change Manager + one representative from the affected service. Full CAB review must be completed within 5 business days post-implementation. Documentation must be completed within 24 hrs.</div>
     </div>
     <div class="def-card">
-      <div class="def-card-title">Post-implementation review</div>
-      <div class="def-card-body">All emergency and standard (high) changes require a post-implementation review (PIR) within 5 business days. Standard (normal) changes require a PIR only if the change caused an incident or required rollback.</div>
+      <div class="def-card-title">Post-implementation review (PIR)</div>
+      <div class="def-card-body">All emergency and standard (high) changes require a PIR within 5 business days. Standard (normal) changes require a PIR only if the change caused an incident or required rollback.</div>
     </div>
-    <p class="footer-note">Change freeze windows apply during peak business periods (e.g. financial year-end, major product launches). No standard or emergency changes may be implemented during a freeze without CTO sign-off. Pre-approved changes are exempt from freeze windows.</p>
+    <p class="footer-note">Change freeze windows apply during peak business periods (e.g. financial year-end, major product launches). No changes may be implemented during a freeze without CTO sign-off. Pre-approved changes are exempt from freeze windows.</p>
   </div>
 
   <!-- DEFINITIONS -->
@@ -389,9 +416,10 @@
     <div class="def-card"><div class="def-card-title">Business hours</div><div class="def-card-body">Monday to Friday, 08:00–18:00 local time, excluding public holidays. P1 incidents are always measured in calendar time (24/7), regardless of when they are raised.</div></div>
 
     <div class="section-label">Ticket types defined</div>
-    <div class="def-card"><div class="def-card-title">Incident</div><div class="def-card-body">An unplanned interruption to an IT service or reduction in the quality of an IT service. The goal is to restore normal operation as quickly as possible. Examples: application crash, network outage, service unavailable.</div></div>
-    <div class="def-card"><div class="def-card-title">Service request</div><div class="def-card-body">A formal request from a user for something to be provided — a standard service, information, or access. Service requests are expected and planned for. Examples: new software licence, account creation, hardware swap.</div></div>
-    <div class="def-card"><div class="def-card-title">Change request</div><div class="def-card-body">A proposal to add, modify, or remove anything that could affect IT services. Changes must be risk-assessed and approved before implementation. Examples: infrastructure upgrade, configuration change, new system deployment.</div></div>
+    <div class="def-card"><div class="def-card-title">Incident</div><div class="def-card-body">An unplanned interruption to an IT service or reduction in the quality of an IT service. The goal is to restore normal operation as quickly as possible. Incidents estimated at ≤ 4 hours are resolved in Jira Service Management. Incidents estimated at &gt; 4 hours are escalated to Jira as Bugs.</div></div>
+    <div class="def-card"><div class="def-card-title">Bug</div><div class="def-card-body">A product defect requiring non-trivial engineering work, estimated at more than 4 hours. Bugs are escalated from SM incidents and tracked on the Jira product board for prioritisation and release management. The originating SM ticket remains open for SLA tracking and customer communication.</div></div>
+    <div class="def-card"><div class="def-card-title">Service request</div><div class="def-card-body">A formal request from a user for something to be provided via a pre-defined, repeatable, standard procedure. Fulfilment targets are based on the nature of the request, not a 4-hour cap. If a request turns out to be non-standard or requires system modification, it must be reclassified as a Change Request. Examples: new software licence, account creation, employee onboarding.</div></div>
+    <div class="def-card"><div class="def-card-title">Change request</div><div class="def-card-body">A proposal to add, modify, or remove anything that could affect IT services. Changes are analysed and approved in Jira Service Management but all execution happens on the Jira product board. No SLA resolution targets apply to change requests — they are governed by intake, approval, and scheduling rules.</div></div>
     <div class="def-card"><div class="def-card-title">Problem</div><div class="def-card-body">The underlying cause of one or more incidents. Problem management focuses on root cause analysis and permanent fixes to prevent recurrence. Problems are tracked separately and are not subject to incident SLAs.</div></div>
 
     <div class="section-label">Priority criteria matrix</div>

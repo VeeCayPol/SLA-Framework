@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Desk SLA Framework</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f3;
+      --bg3: #eeede9;
+      --text: #1a1a18;
+      --text2: #5c5b56;
+      --text3: #9c9a92;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1e1c;
+        --bg2: #2a2a28;
+        --bg3: #333330;
+        --text: #e8e6de;
+        --text2: #9c9a92;
+        --text3: #6b6966;
+        --border: rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.18);
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem 1.5rem 4rem;
+      max-width: 900px;
+      margin: 0 auto;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .page-header p { font-size: 13px; color: var(--text2); }
+
+    /* TABS */
+    .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 1.75rem; overflow-x: auto; }
+    .tab {
+      font-size: 13px; font-weight: 400; color: var(--text2);
+      padding: 8px 16px 10px; cursor: pointer;
+      border: none; background: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      white-space: nowrap;
+      transition: color .15s, border-color .15s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--text); font-weight: 600; border-bottom-color: var(--text); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* PRIORITY CARDS */
+    .priority-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 1.75rem; }
+
+    .priority-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 16px;
+      background: var(--bg);
+    }
+    .priority-card.p1 { border-left: 3px solid #E24B4A; }
+    .priority-card.p2 { border-left: 3px solid #BA7517; }
+    .priority-card.p3 { border-left: 3px solid #185FA5; }
+    .priority-card.p4 { border-left: 3px solid #0F6E56; }
+
+    .p-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 50%;
+      font-size: 13px; font-weight: 600; margin-bottom: 10px;
+    }
+    .p1 .p-badge { background: #FCEBEB; color: #791F1F; }
+    .p2 .p-badge { background: #FAEEDA; color: #633806; }
+    .p3 .p-badge { background: #E6F1FB; color: #0C447C; }
+    .p4 .p-badge { background: #E1F5EE; color: #085041; }
+
+    .p-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .p-subtitle { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; }
+
+    .metric { margin-bottom: 6px; }
+    .metric-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+    .metric-value { font-size: 14px; font-weight: 600; color: var(--text); }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; margin-bottom: 1.75rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+    th {
+      text-align: left; font-weight: 600;
+      font-size: 11px; color: var(--text2);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border2);
+      text-transform: uppercase; letter-spacing: .05em;
+      background: var(--bg2);
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); line-height: 1.55; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg2); }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-p1 { background: #FCEBEB; color: #791F1F; }
+    .badge-p2 { background: #FAEEDA; color: #633806; }
+    .badge-p3 { background: #E6F1FB; color: #0C447C; }
+    .badge-p4 { background: #E1F5EE; color: #085041; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .dot-p1 { background: #E24B4A; }
+    .dot-p2 { background: #BA7517; }
+    .dot-p3 { background: #185FA5; }
+    .dot-p4 { background: #0F6E56; }
+
+    /* SECTION LABELS */
+    .section-label {
+      font-size: 11px; font-weight: 600; color: var(--text2);
+      text-transform: uppercase; letter-spacing: .07em;
+      margin: 1.75rem 0 .875rem;
+    }
+
+    /* DEFINITION CARDS */
+    .def-card { background: var(--bg2); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 10px; }
+    .def-card-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .def-card-body { font-size: 13px; color: var(--text2); line-height: 1.65; }
+
+    /* ESCALATION */
+    .escalation-row { display: grid; grid-template-columns: 90px 1fr; gap: 12px; align-items: start; margin-bottom: 10px; }
+    .esc-time { font-size: 12px; font-weight: 600; color: var(--text2); padding-top: 10px; }
+    .esc-box { background: var(--bg2); border-radius: var(--radius-md); padding: 10px 14px; font-size: 13px; color: var(--text); line-height: 1.55; }
+
+    /* FOOTER NOTE */
+    .footer-note {
+      font-size: 12px; color: var(--text2); margin-top: 1.5rem;
+      line-height: 1.7; padding: 12px 16px;
+      background: var(--bg2); border-radius: var(--radius-md);
+    }
+
+    /* MATRIX TABLE special */
+    .matrix-header { background: var(--bg3); }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <h1>Service desk SLA framework</h1>
+    <p>Response and resolution targets for incidents, service requests, and change requests — P1 through P4</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('overview', this)">Priority overview</button>
+    <button class="tab" onclick="showTab('incidents', this)">Incidents</button>
+    <button class="tab" onclick="showTab('service', this)">Service requests</button>
+    <button class="tab" onclick="showTab('changes', this)">Change requests</button>
+    <button class="tab" onclick="showTab('definitions', this)">Definitions &amp; terms</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview" class="panel active">
+    <div class="priority-grid">
+      <div class="priority-card p1">
+        <div class="p-badge">P1</div>
+        <div class="p-title">Critical</div>
+        <div class="p-subtitle">Complete service outage or data breach affecting all users</div>
+        <div class="metric"><div class="metric-label">Acknowledge</div><div class="metric-value">15 min ★</div></div>
+        <div class="metric"><div class="metric-label">Response</div><div class="metric-value">30 min ★</div></div>
+        <div class="metric"><div class="metric-label">Resolution</div><div class="metric-value">4 hours ★</div></div>
+      </div>
+      <div class="priority-card p2">
+        <div class="p-badge">P2</div>
+        <div class="p-title">High</div>
+        <div class="p-subtitle">Major degradation impacting a group of users or key functions</div>
+        <div class="metric"><div class="metric-label">Acknowledge</div><div class="metric-value">30 min</div></div>
+        <div class="metric"><div class="metric-label">Response</div><div class="metric-value">2 hours</div></div>
+        <div class="metric"><div class="metric-label">Resolution</div><div class="metric-value">8 hours</div></div>
+      </div>
+      <div class="priority-card p3">
+        <div class="p-badge">P3</div>
+        <div class="p-title">Medium</div>
+        <div class="p-subtitle">Partial impact, workaround available, single user or minor function</div>
+        <div class="metric"><div class="metric-label">Acknowledge</div><div class="metric-value">2 hours</div></div>
+        <div class="metric"><div class="metric-label">Response</div><div class="metric-value">4 hours</div></div>
+        <div class="metric"><div class="metric-label">Resolution</div><div class="metric-value">3 days</div></div>
+      </div>
+      <div class="priority-card p4">
+        <div class="p-badge">P4</div>
+        <div class="p-title">Low</div>
+        <div class="p-subtitle">Cosmetic issue, question, or request with no operational impact</div>
+        <div class="metric"><div class="metric-label">Acknowledge</div><div class="metric-value">4 hours</div></div>
+        <div class="metric"><div class="metric-label">Response</div><div class="metric-value">1 day</div></div>
+        <div class="metric"><div class="metric-label">Resolution</div><div class="metric-value">5 days</div></div>
+      </div>
+    </div>
+    <p class="footer-note">★ P1 incidents are always measured in calendar time (24/7). All other priorities use business hours (08:00–18:00 Mon–Fri, excluding public holidays). The SLA clock pauses when a ticket is in "Pending customer" or "Pending vendor" status.</p>
+  </div>
+
+  <!-- INCIDENTS -->
+  <div id="tab-incidents" class="panel">
+    <div class="section-label">Incident SLA targets</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:80px">Priority</th>
+            <th>Definition</th>
+            <th style="width:110px">Acknowledge</th>
+            <th style="width:100px">Response</th>
+            <th style="width:100px">Resolve</th>
+            <th style="width:90px">Coverage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-p1"><span class="dot dot-p1"></span>P1</span></td>
+            <td>Complete service outage affecting all or most users; security breach; data loss in production; payment system failure</td>
+            <td>★ 15 min</td><td>★ 30 min</td><td>★ 4 hrs</td><td>24/7</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p2"><span class="dot dot-p2"></span>P2</span></td>
+            <td>Significant degradation for a department or user group; key feature unavailable; severe performance impact; no workaround</td>
+            <td>30 min</td><td>2 hrs</td><td>8 hrs</td><td>Business hours</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p3"><span class="dot dot-p3"></span>P3</span></td>
+            <td>Partial service disruption; workaround exists; single user affected; non-critical system error</td>
+            <td>2 hrs</td><td>4 hrs</td><td>3 days</td><td>Business hours</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p4"><span class="dot dot-p4"></span>P4</span></td>
+            <td>Minor glitch; cosmetic defect; low-impact issue with no operational consequence</td>
+            <td>4 hrs</td><td>1 day</td><td>5 days</td><td>Business hours</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">Escalation path — P1 incidents</div>
+    <div class="escalation-row"><div class="esc-time">0 min</div><div class="esc-box">Ticket created → assigned to on-call L1 engineer; automated alert triggered</div></div>
+    <div class="escalation-row"><div class="esc-time">15 min</div><div class="esc-box">Acknowledgement required from L1; war room bridge opened; status page updated</div></div>
+    <div class="escalation-row"><div class="esc-time">30 min</div><div class="esc-box">No resolution path → escalate to L2 / Senior Engineer; Service Desk Manager notified</div></div>
+    <div class="escalation-row"><div class="esc-time">1 hr</div><div class="esc-box">Still unresolved → escalate to IT Director; affected business units notified</div></div>
+    <div class="escalation-row"><div class="esc-time">2 hrs</div><div class="esc-box">Still unresolved → CTO / executive stakeholder engaged; vendor escalation if applicable</div></div>
+    <div class="escalation-row"><div class="esc-time">4 hrs</div><div class="esc-box">SLA breach → Post-Incident Review (PIR) mandatory within 48 hrs of resolution</div></div>
+
+    <p class="footer-note">★ P1 SLAs run 24/7 in calendar time. All other priorities use business hours (08:00–18:00 Mon–Fri, excluding public holidays). A Post-Incident Review (PIR) document is mandatory for every P1, regardless of resolution time.</p>
+  </div>
+
+  <!-- SERVICE REQUESTS -->
+  <div id="tab-service" class="panel">
+    <div class="section-label">Service request SLA targets</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:80px">Priority</th>
+            <th>Typical examples</th>
+            <th style="width:110px">Acknowledge</th>
+            <th style="width:100px">Fulfil</th>
+            <th style="width:160px">Approval needed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-p1"><span class="dot dot-p1"></span>P1</span></td>
+            <td>Emergency access reinstatement; security certificate renewal blocking production; urgent exec request</td>
+            <td>15 min</td><td>4 hrs</td><td>Manager + IT Director</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p2"><span class="dot dot-p2"></span>P2</span></td>
+            <td>New joiner hardware / accounts on first day; software licence for active project; VPN access for remote team</td>
+            <td>30 min</td><td>1 day</td><td>Line manager</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p3"><span class="dot dot-p3"></span>P3</span></td>
+            <td>Software installation; access to shared drive or application; mobile device setup; printer configuration</td>
+            <td>2 hrs</td><td>3 days</td><td>Line manager (if cost &gt; $50)</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p4"><span class="dot dot-p4"></span>P4</span></td>
+            <td>Equipment relocation; general IT question; how-to guidance; non-urgent licence inquiry</td>
+            <td>4 hrs</td><td>5 days</td><td>None required</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">Service request rules</div>
+    <div class="def-card">
+      <div class="def-card-title">Clock pauses on pending items</div>
+      <div class="def-card-body">The SLA fulfilment clock is paused whenever the ticket is waiting on: (a) customer-provided information, (b) a third-party vendor, or (c) an approval from a manager. The clock restarts when the blocker is resolved.</div>
+    </div>
+    <div class="def-card">
+      <div class="def-card-title">Approval SLA</div>
+      <div class="def-card-body">Managers are expected to approve or reject service requests within 1 business day of notification. If no response is received, the service desk will send one reminder, then escalate to the manager's line manager.</div>
+    </div>
+    <div class="def-card">
+      <div class="def-card-title">Priority assignment</div>
+      <div class="def-card-body">Priority is assigned by the service desk agent at triage, based on business impact and urgency. Requestors may flag urgency but cannot self-assign P1 or P2 priority. Disputes are escalated to the Service Desk Manager.</div>
+    </div>
+    <p class="footer-note">All service request SLAs are measured in business hours (08:00–18:00 Mon–Fri). Requests received outside business hours are logged with the next business day as the start time. Estimated fulfilment date is communicated to the requestor at acknowledgement.</p>
+  </div>
+
+  <!-- CHANGE REQUESTS -->
+  <div id="tab-changes" class="panel">
+    <div class="section-label">Change request SLA targets</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:120px">Change type</th>
+            <th>Description</th>
+            <th style="width:130px">Lead time</th>
+            <th style="width:160px">Approval required</th>
+            <th style="width:120px">CAB review</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-p1"><span class="dot dot-p1"></span>Emergency</span></td>
+            <td>Urgent fix to restore service or prevent imminent P1 incident. Risk assessment is abbreviated; full review happens post-implementation</td>
+            <td>Immediate (within 2 hrs)</td>
+            <td>Change Manager + IT Director</td>
+            <td>eCAB — 30 min call</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p2"><span class="dot dot-p2"></span>Standard — High</span></td>
+            <td>Changes to critical systems (production DBs, authentication, payment flows, network infrastructure) with moderate-to-high risk</td>
+            <td>5 business days</td>
+            <td>Change Manager + dept. head</td>
+            <td>Full CAB — weekly</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p3"><span class="dot dot-p3"></span>Standard — Normal</span></td>
+            <td>Routine changes to non-critical systems following a tested procedure; low risk with defined rollback plan</td>
+            <td>3 business days</td>
+            <td>Change Manager</td>
+            <td>CAB approval via email</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p4"><span class="dot dot-p4"></span>Pre-approved</span></td>
+            <td>Low-risk, well-understood changes with a pre-defined, repeatable procedure (e.g. password reset, OS patch via WSUS, standard config update)</td>
+            <td>Same day</td>
+            <td>None — self-service</td>
+            <td>Not required</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">Change advisory board (CAB)</div>
+    <div class="def-card">
+      <div class="def-card-title">Standard CAB meeting — every Thursday 14:00</div>
+      <div class="def-card-body">All standard (normal) and standard (high) changes must be submitted by Tuesday 17:00 to be reviewed at that week's CAB. Changes submitted after the cutoff are deferred to the following week unless escalated.</div>
+    </div>
+    <div class="def-card">
+      <div class="def-card-title">Emergency CAB (eCAB)</div>
+      <div class="def-card-body">Convened on-demand via video call for emergency changes only. Minimum attendees: Change Manager + one representative from the affected service. Full CAB review is completed within 5 business days post-implementation. Documentation must be completed within 24 hrs.</div>
+    </div>
+    <div class="def-card">
+      <div class="def-card-title">Post-implementation review</div>
+      <div class="def-card-body">All emergency and standard (high) changes require a post-implementation review (PIR) within 5 business days. Standard (normal) changes require a PIR only if the change caused an incident or required rollback.</div>
+    </div>
+    <p class="footer-note">Change freeze windows apply during peak business periods (e.g. financial year-end, major product launches). No standard or emergency changes may be implemented during a freeze without CTO sign-off. Pre-approved changes are exempt from freeze windows.</p>
+  </div>
+
+  <!-- DEFINITIONS -->
+  <div id="tab-definitions" class="panel">
+    <div class="section-label">Core terms</div>
+    <div class="def-card"><div class="def-card-title">Acknowledgement time</div><div class="def-card-body">The time from ticket creation to the first human response confirming the ticket has been received and is being assessed. Automated responses do not count as acknowledgement.</div></div>
+    <div class="def-card"><div class="def-card-title">Response time</div><div class="def-card-body">The time from ticket creation to when the service desk agent provides a substantive update — either a fix, a workaround, or a clear next step. A status update alone does not constitute a response.</div></div>
+    <div class="def-card"><div class="def-card-title">Resolution time</div><div class="def-card-body">The time from ticket creation to when the issue is fully resolved and the ticket is closed. The clock pauses in "Pending customer" or "Pending vendor" states and resumes when that status is cleared.</div></div>
+    <div class="def-card"><div class="def-card-title">SLA breach</div><div class="def-card-body">A breach occurs when any SLA target time is exceeded without an approved escalation or pause on record. Breaches are reported weekly to the IT Manager and reviewed monthly at the service review meeting.</div></div>
+    <div class="def-card"><div class="def-card-title">Business hours</div><div class="def-card-body">Monday to Friday, 08:00–18:00 local time, excluding public holidays. P1 incidents are always measured in calendar time (24/7), regardless of when they are raised.</div></div>
+
+    <div class="section-label">Ticket types defined</div>
+    <div class="def-card"><div class="def-card-title">Incident</div><div class="def-card-body">An unplanned interruption to an IT service or reduction in the quality of an IT service. The goal is to restore normal operation as quickly as possible. Examples: application crash, network outage, service unavailable.</div></div>
+    <div class="def-card"><div class="def-card-title">Service request</div><div class="def-card-body">A formal request from a user for something to be provided — a standard service, information, or access. Service requests are expected and planned for. Examples: new software licence, account creation, hardware swap.</div></div>
+    <div class="def-card"><div class="def-card-title">Change request</div><div class="def-card-body">A proposal to add, modify, or remove anything that could affect IT services. Changes must be risk-assessed and approved before implementation. Examples: infrastructure upgrade, configuration change, new system deployment.</div></div>
+    <div class="def-card"><div class="def-card-title">Problem</div><div class="def-card-body">The underlying cause of one or more incidents. Problem management focuses on root cause analysis and permanent fixes to prevent recurrence. Problems are tracked separately and are not subject to incident SLAs.</div></div>
+
+    <div class="section-label">Priority criteria matrix</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr class="matrix-header">
+            <th>Impact ↓ / Urgency →</th>
+            <th>High urgency</th>
+            <th>Medium urgency</th>
+            <th>Low urgency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600">High impact</td>
+            <td><span class="badge badge-p1"><span class="dot dot-p1"></span>P1 Critical</span></td>
+            <td><span class="badge badge-p2"><span class="dot dot-p2"></span>P2 High</span></td>
+            <td><span class="badge badge-p3"><span class="dot dot-p3"></span>P3 Medium</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Medium impact</td>
+            <td><span class="badge badge-p2"><span class="dot dot-p2"></span>P2 High</span></td>
+            <td><span class="badge badge-p3"><span class="dot dot-p3"></span>P3 Medium</span></td>
+            <td><span class="badge badge-p4"><span class="dot dot-p4"></span>P4 Low</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Low impact</td>
+            <td><span class="badge badge-p3"><span class="dot dot-p3"></span>P3 Medium</span></td>
+            <td><span class="badge badge-p4"><span class="dot dot-p4"></span>P4 Low</span></td>
+            <td><span class="badge badge-p4"><span class="dot dot-p4"></span>P4 Low</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-note">Impact = breadth of effect (how many users or services are affected). Urgency = time-sensitivity (how quickly must this be resolved to avoid further harm). When in doubt, assign the higher priority and review at triage.</p>
+  </div>
+
+  <script>
+    function showTab(name, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>
